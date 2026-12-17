@@ -6,42 +6,30 @@ O objetivo é construir o conhecimento de forma progressiva em **Python + OpenCV
 
 ---
 
-## Como executar o projeto (Docker com GUI)
+## Como executar o projeto (Windows 11 e Ubuntu)
 
-O container executa scripts OpenCV com exibição de janelas (`cv2.imshow`).
+O projeto usa Docker com **volume montado** (`./:/app`) e **Matplotlib** salvando as figuras em `output/resultado.png`. Assim:
+- Você edita o `main.py` e vê o resultado na hora, **sem precisar refazer `docker build`** a cada alteração.
+- Não depende de servidor X11 (VcXsrv) no Windows 11 nem de WSL — funciona igual no **Windows 11 (PowerShell)** e no **Ubuntu**.
+- Basta deixar `output/resultado.png` aberto em uma aba do editor/IDE para atualizar automaticamente a cada execução.
 
-### 1. Build da imagem
+### 1. Build da imagem (apenas na primeira vez ou se alterar `requirements.txt` / `Dockerfile`)
 
 ```bash
 docker build -t opencv-interpolation .
 ```
 
-### 2. Executar no Linux
-
-```bash
-chmod +x run.sh
-./run.sh
-```
-
-### 3. Executar no Windows 11 (PowerShell + VcXsrv)
-
-1. Instale e abra o **VcXsrv (XLaunch)** no Windows 11.
-2. Selecione **Multiple windows** (Display number `0`) e, em *Extra settings*, marque **Disable access control**.
-3. No PowerShell, execute:
+### 2. Executar no Windows 11 (PowerShell)
 
 ```powershell
 .\run.ps1
 ```
 
-### 4. Executar no Windows 11 (WSL2 / WSLg)
-
-Se você utiliza **WSL2** com **Docker Desktop**, o WSLg já oferece suporte gráfico nativo (sem precisar instalar X Server no Windows):
+### 3. Executar no Ubuntu / Linux
 
 ```bash
-docker run --rm \
-    -e DISPLAY=:0 \
-    -v /mnt/wslg/.X11-unix:/tmp/.X11-unix:ro \
-    opencv-interpolation
+chmod +x run.sh
+./run.sh
 ```
 
 ---

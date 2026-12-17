@@ -1,10 +1,6 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
-# Requer um servidor X rodando no Windows (ex: VcXsrv / XLaunch)
-# com "Disable access control" marcado.
-$env:DISPLAY = "host.docker.internal:0.0"
-
+# Monta a pasta atual em /app para refletir edições no main.py e salvar imagens em output/
 docker run --rm `
-    -e DISPLAY=$env:DISPLAY `
-    -e QT_X11_NO_MITSHM=1 `
+    -v "${PWD}:/app" `
     opencv-interpolation
