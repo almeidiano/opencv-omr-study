@@ -6,12 +6,19 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-img = cv2.imread("cartao.jpg", cv2.IMREAD_GRAYSCALE)
+img = cv2.imread("cartao-sombreado.jpg", cv2.IMREAD_GRAYSCALE)
 if img is None:
     raise FileNotFoundError("Não foi possível abrir 'cartao.jpg'. Verifique o caminho.")
 
 # cv2.threshold retorna uma tupla: (valor_limiar, imagem_binaria)
-_, threshold = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+# _, threshold = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+# _, threshold = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 41, 10)
+
+adaptiveThreshold = cv2.adaptiveThreshold(
+    img, 255, 
+    cv2.ADAPTIVE_THRESH_GAUSSIAN_C, 
+    cv2.THRESH_BINARY, 
+    41, 10)
 
 os.makedirs("output", exist_ok=True)
 output_path = os.path.join("output", "resultado.png")
@@ -21,8 +28,8 @@ axes[0].imshow(img, cmap="gray")
 axes[0].set_title("Original (Grayscale)")
 axes[0].axis("off")
 
-axes[1].imshow(threshold, cmap="gray")
-axes[1].set_title("Threshold (127)")
+axes[1].imshow(adaptiveThreshold, cmap="gray")
+axes[1].set_title("adaptiveThreshold (127)")
 axes[1].axis("off")
 
 plt.tight_layout()
