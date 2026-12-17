@@ -1,0 +1,8 @@
+Threshold (limiar)
+
+técnica usada na etapa de pré-processamento para transformar uma imagem com um filtro cinza em uma imagem binária (0 ou 255) facilitando a detecção de contornos, geometrias, bordas, etc. Além disso, reduz o custo computacional. 
+
+Tipos: 
+
+- global: bom quando a iluminação é uniforme e o resultado desejado é um corte direto
+- adaptativo: indicado para fotos com sombra, reflexo ou luz (indicado para este projeto)
