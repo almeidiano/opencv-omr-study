@@ -1,28 +1,29 @@
 import os
 import cv2
+import numpy as np
 import matplotlib
 
 # Backend sem interface gráfica (funciona igual no Windows, Ubuntu e Docker)
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-img = cv2.imread("cartao.jpg", cv2.IMREAD_GRAYSCALE)
+img = cv2.imread("cartao-sombreado.jpg", cv2.IMREAD_GRAYSCALE)
 if img is None:
-    raise FileNotFoundError("Não foi possível abrir 'cartao.jpg'. Verifique o caminho.")
+    raise FileNotFoundError("Não foi possível abrir 'cartao-sombreado.jpg'. Verifique o caminho.")
 
-# cv2.threshold retorna uma tupla: (valor_limiar, imagem_binaria)
-_, threshold = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+kernel = np.ones((5, 5), np.uint8)
+img_erosion = cv2.erode(img, kernel, iterations=1)
 
 os.makedirs("output", exist_ok=True)
-output_path = os.path.join("output", "resultado.png")
+output_path = os.path.join("output", "resultado-erosion.png")
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 5))
 axes[0].imshow(img, cmap="gray")
-axes[0].set_title("Original (Grayscale)")
+axes[0].set_title("Original Image")
 axes[0].axis("off")
 
-axes[1].imshow(threshold, cmap="gray")
-axes[1].set_title("Threshold (127)")
+axes[1].imshow(img_erosion, cmap="gray")
+axes[1].set_title("After Erosion (5x5)")
 axes[1].axis("off")
 
 plt.tight_layout()
