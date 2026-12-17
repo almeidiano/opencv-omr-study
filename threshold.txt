@@ -1,6 +1,7 @@
-Threshold (limiar)
+O threshold olha para o valor de brilho de cada pixel isoladamente e decide se ele vira branco ou preto com base em um valor de corte (limiar).
 
-técnica usada na etapa de pré-processamento para transformar uma imagem com um filtro cinza em uma imagem binária (0 ou 255) facilitando a detecção de contornos, geometrias, bordas, etc. Além disso, reduz o custo computacional. 
+• O que resolve: Isola o que interessa na imagem (ex: texto escuro em folha branca, ou um objeto claro contra um fundo escuro).
+• Limitação: Por avaliar cada pixel de forma isolada, costuma deixar "sujeiras" (pontinhos brancos no fundo) ou "buracos" dentro dos objetos por causa de sombras ou falhas na iluminação.
 
 Tipos: 
 
