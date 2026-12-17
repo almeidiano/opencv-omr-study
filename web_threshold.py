@@ -23,6 +23,21 @@ ADAPTIVE_METHODS = {
     "ADAPTIVE_THRESH_GAUSSIAN_C": cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
 }
 
+MORPH_SHAPES = {
+    "MORPH_ELLIPSE": cv2.MORPH_ELLIPSE,
+    "MORPH_RECT": cv2.MORPH_RECT,
+    "MORPH_CROSS": cv2.MORPH_CROSS,
+}
+
+MORPH_OPS = {
+    "NONE": None,
+    "MORPH_OPEN": cv2.MORPH_OPEN,
+    "MORPH_CLOSE": cv2.MORPH_CLOSE,
+    "OPEN_CLOSE": "OPEN_CLOSE",
+    "ERODE": "ERODE",
+    "DILATE": "DILATE",
+}
+
 HTML_PAGE = """<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -269,6 +284,45 @@ HTML_PAGE = """<!DOCTYPE html>
           <input type="range" id="cVal" min="-30" max="50" step="1" value="2" />
         </div>
       </div>
+
+      <div class="control-group">
+        <label class="row" for="morphOp"><span>Morfologia (pós-threshold)</span></label>
+        <select id="morphOp">
+          <option value="NONE">Desligado</option>
+          <option value="MORPH_OPEN">MORPH_OPEN (remove ruído)</option>
+          <option value="MORPH_CLOSE">MORPH_CLOSE (fecha buracos)</option>
+          <option value="OPEN_CLOSE">OPEN + CLOSE (padrão OMR)</option>
+          <option value="ERODE">Erode (erosão)</option>
+          <option value="DILATE">Dilate (dilatação)</option>
+        </select>
+      </div>
+
+      <div id="morphControls" class="hidden">
+        <div class="control-group">
+          <label class="row" for="morphShape"><span>Formato do Kernel</span></label>
+          <select id="morphShape">
+            <option value="MORPH_ELLIPSE">MORPH_ELLIPSE (recomendado)</option>
+            <option value="MORPH_RECT">MORPH_RECT</option>
+            <option value="MORPH_CROSS">MORPH_CROSS</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="row" for="morphSize">
+            <span>Tamanho do Kernel</span>
+            <span class="badge" id="morphSizeVal">3x3</span>
+          </label>
+          <input type="range" id="morphSize" min="3" max="15" step="2" value="3" />
+        </div>
+
+        <div class="control-group">
+          <label class="row" for="morphIter">
+            <span>Iterações</span>
+            <span class="badge" id="morphIterVal">1</span>
+          </label>
+          <input type="range" id="morphIter" min="1" max="5" step="1" value="1" />
+        </div>
+      </div>
     </section>
 
     <section class="card">
@@ -311,6 +365,13 @@ HTML_PAGE = """<!DOCTYPE html>
       blockSizeVal: document.getElementById("blockSizeVal"),
       cVal: document.getElementById("cVal"),
       cValBadge: document.getElementById("cValBadge"),
+      morphOp: document.getElementById("morphOp"),
+      morphControls: document.getElementById("morphControls"),
+      morphShape: document.getElementById("morphShape"),
+      morphSize: document.getElementById("morphSize"),
+      morphSizeVal: document.getElementById("morphSizeVal"),
+      morphIter: document.getElementById("morphIter"),
+      morphIterVal: document.getElementById("morphIterVal"),
       imageInput: document.getElementById("imageInput"),
       originalImg: document.getElementById("originalImg"),
       resultImg: document.getElementById("resultImg"),
@@ -329,6 +390,10 @@ HTML_PAGE = """<!DOCTYPE html>
       els.maxvalVal.textContent = els.maxval.value;
       els.blockSizeVal.textContent = els.blockSize.value;
       els.cValBadge.textContent = els.cVal.value;
+      const morphActive = els.morphOp.value !== "NONE";
+      els.morphControls.classList.toggle("hidden", !morphActive);
+      els.morphSizeVal.textContent = `${els.morphSize.value}x${els.morphSize.value}`;
+      els.morphIterVal.textContent = els.morphIter.value;
     }
 
     async function updatePreview() {
@@ -350,6 +415,10 @@ HTML_PAGE = """<!DOCTYPE html>
           adaptiveType: els.adaptiveType.value,
           blockSize: Number(els.blockSize.value),
           C: Number(els.cVal.value),
+          morphOp: els.morphOp.value,
+          morphShape: els.morphShape.value,
+          morphSize: Number(els.morphSize.value),
+          morphIter: Number(els.morphIter.value),
           imageBase64: state.imageBase64,
         };
 
@@ -401,6 +470,10 @@ HTML_PAGE = """<!DOCTYPE html>
       els.adaptiveType,
       els.blockSize,
       els.cVal,
+      els.morphOp,
+      els.morphShape,
+      els.morphSize,
+      els.morphIter,
     ].forEach((el) => el.addEventListener("input", updatePreview));
 
     els.imageInput.addEventListener("change", (e) => {
@@ -540,6 +613,42 @@ class ThresholdHandler(BaseHTTPRequestHandler):
 
                 otsu_value, result = cv2.threshold(working, thresh_val, max_val, flags)
                 lines.append(f"_, thresh = cv2.threshold(img, {thresh_val}, {max_val}, {flag_expr})")
+
+            morph_op = payload.get("morphOp", "NONE")
+            if morph_op in MORPH_OPS and morph_op != "NONE":
+                shape_name = payload.get("morphShape", "MORPH_ELLIPSE")
+                shape = MORPH_SHAPES.get(shape_name, cv2.MORPH_ELLIPSE)
+                morph_size = max(3, int(payload.get("morphSize", 3)))
+                if morph_size % 2 == 0:
+                    morph_size += 1
+                morph_iter = max(1, min(5, int(payload.get("morphIter", 1))))
+
+                kernel = cv2.getStructuringElement(shape, (morph_size, morph_size))
+                lines.append(
+                    f"kernel = cv2.getStructuringElement(cv2.{shape_name}, ({morph_size}, {morph_size}))"
+                )
+
+                if morph_op == "OPEN_CLOSE":
+                    result = cv2.morphologyEx(result, cv2.MORPH_OPEN, kernel, iterations=morph_iter)
+                    result = cv2.morphologyEx(result, cv2.MORPH_CLOSE, kernel, iterations=morph_iter)
+                    lines.append(
+                        f"thresh = cv2.morphologyEx(thresh, cv2.MORPH_OPEN, kernel, iterations={morph_iter})"
+                    )
+                    lines.append(
+                        f"thresh = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel, iterations={morph_iter})"
+                    )
+                elif morph_op == "ERODE":
+                    result = cv2.erode(result, kernel, iterations=morph_iter)
+                    lines.append(f"thresh = cv2.erode(thresh, kernel, iterations={morph_iter})")
+                elif morph_op == "DILATE":
+                    result = cv2.dilate(result, kernel, iterations=morph_iter)
+                    lines.append(f"thresh = cv2.dilate(thresh, kernel, iterations={morph_iter})")
+                else:
+                    op_flag = MORPH_OPS[morph_op]
+                    result = cv2.morphologyEx(result, op_flag, kernel, iterations=morph_iter)
+                    lines.append(
+                        f"thresh = cv2.morphologyEx(thresh, cv2.{morph_op}, kernel, iterations={morph_iter})"
+                    )
 
             self._send_json(
                 200,
