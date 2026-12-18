@@ -1,0 +1,11 @@
+1. Redução de ruído com filtro gaussiano
+- Explicação: realizar threshold ou outras técnicas em uma imagem crua, resulta em muito ruído, então simplesmente o padrão é passar um filtro gaussiano
+
+2. Cálculo dos gradientes
+- Explicação: utiliza o operador Sobel 
+
+3. Redução da largura das bordas
+- Explicação: o algoritmo afina as bordas detectadas, eliminando pixels desnecessários ao redor delas. O objetivo é fazer com que uma borda tenha aproximadamente um pixel de espessura.
+
+4. Histerese
+- Explicação: decisão final sobre o que é borda e o que é ruído. Primeiro define-se o limite, no qual acima dele é borda, abaixo é apagado. As bordas fracas dificil é definir um limite aceitável pra toda imagem. 
