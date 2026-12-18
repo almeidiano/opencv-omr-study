@@ -1,0 +1,11 @@
+ruído: variação indesejada que atrapalha a identificação dos objetos no qual queremos analisar 
+
+filtro gaussiano: desfoque suave na imagem, reduz ruídos de alta frequência sem destruir as bordas principais. É usado antes do threshold 
+
+kernel (aparece muito): matriz bidimensional que percorre pela imagem (tipo uma janela deslizante) e realiza mudanças nos pixels com base nos pixels vizinhos. Há fórmulas presentes dependendo do filtro escolhido. 
+
+conceito de bordas resumido: onde a intensidade da imagem muda drasticamente.
+
+detecção de bordas: Utiliza-se o Canny, um algoritmo clássico que extrai bordas. Possui quatro etapas.
+
+operador de sobel: utilizando dois kernels, detecta mudanças abruptas. Se dá muito bem com bordas horizontais mas não consegue diferenciar bem as verticais, por isso é necessario duas matrizes.
