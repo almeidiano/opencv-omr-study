@@ -52,8 +52,8 @@ chmod +x run.sh
 - [x] Compreender Gaussian Blur
 - [x] Diferenciar threshold global e adaptativo
 - [x] Entender `blockSize` e `C`
-- [ ] Compreender erosão e dilatação
-- [ ] Diferenciar `MORPH_OPEN` e `MORPH_CLOSE`
+- [x] Compreender erosão e dilatação
+- [x] Diferenciar `MORPH_OPEN` e `MORPH_CLOSE`
 
 ### Etapa 3 — Geometria e perspectiva (`0/7`)
 - [ ] Entender o conceito de bordas
