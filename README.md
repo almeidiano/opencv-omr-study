@@ -56,10 +56,10 @@ chmod +x run.sh
 - [x] Diferenciar `MORPH_OPEN` e `MORPH_CLOSE`
 
 ### Etapa 3 — Geometria e perspectiva (`0/7`)
-- [ ] Entender o conceito de bordas
-- [ ] Compreender o funcionamento do Canny
-- [ ] Entender o que são contornos
-- [ ] Compreender `findContours`
+- [x] Entender o conceito de bordas
+- [x] Compreender o funcionamento do Canny
+- [x] Entender o que são contornos
+- [x] Compreender `findContours`
 - [ ] Entender aproximação de polígonos
 - [ ] Identificar quadriláteros
 - [ ] Entender transformação de perspectiva e homografia
@@ -141,3 +141,15 @@ chmod +x run.sh
    - Bolhas parcialmente preenchidas
    - Questões sem resposta e com múltiplas alternativas marcadas
    - Marcas feitas com canetas de intensidades diferentes
+
+### `cv2.imshow` vs `matplotlib`: qual é melhor?
+
+Depende do que está testando no momento — os dois se complementam bem:
+
+- **`cv2.imshow` é melhor para:**
+  - Visualização rápida e fluida de imagens grandes.
+  - Usar o formato nativo **BGR** do OpenCV sem precisar converter para RGB.
+  - Interatividade (pausar entre frames com `cv2.waitKey`, capturar cliques ou criar sliders com `cv2.createTrackbar` para testar limites do Canny/threshold ao vivo).
+- **`matplotlib` é melhor para:**
+  - Comparar **várias etapas lado a lado** (`plt.subplot`) com títulos, legendas e eixos com as coordenadas em pixels.
+  - Salvar comparações em arquivo (`output/resultado.png`) ou rodar sem depender de servidor gráfico (útil no Windows sem X11).
