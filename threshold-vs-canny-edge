@@ -1,0 +1,6 @@
+O intuito real do **Canny Edge** é encontrar **apenas as linhas de contorno** (onde o brilho muda bruscamente de claro para escuro ou vice-versa), descartando o preenchimento interno.
+
+A diferença prática no seu projeto de OMR é:
+
+- **`adaptiveThreshold` (binarização):** separa **regiões inteiras** por claridade. Uma bolinha marcada vira um **círculo branco sólido**, e uma vazia vira só um anel — perfeito para depois você medir o preenchimento e saber qual alternativa foi marcada.
+- **`Canny` (detector de bordas):** desenha **apenas a casca fina** dos objetos. Uma bolinha vazia e uma preenchida viram quase a mesma coisa (só o contorno fino em volta). Por isso o Canny costuma ser mais útil para achar as **bordas da folha/cartão inteiro** (para alinhar a perspectiva), e o **threshold** é melhor para detectar e classificar as **bolinhas**.

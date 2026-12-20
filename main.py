@@ -8,7 +8,11 @@ if image is None:
     raise FileNotFoundError("Não foi possível abrir 'somente-gabarito-cartao-sombreado.png'. Verifique o caminho.")
 
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-_, thresh = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY_INV)
+thresh = cv2.adaptiveThreshold(
+    gray, 255, 
+    cv2.ADAPTIVE_THRESH_GAUSSIAN_C, 
+    cv2.THRESH_BINARY_INV, 
+    41, 10)
 # edged = cv2.Canny(gray, 30, 200)
 
 contours, hierarchy = cv2.findContours(
@@ -23,17 +27,18 @@ stages = [
     ("2. Grayscale", gray, "gray"),
     ("3. Threshold Binário", thresh, "gray"),
     # ("4. Canny Edges", edged, "gray"),
-    (f"5. Contornos ({len(contours)} encontrados)", cv2.cvtColor(image, cv2.COLOR_BGR2RGB), None),
+    (f"4. Contornos ({len(contours)} encontrados)", cv2.cvtColor(image, cv2.COLOR_BGR2RGB), None),
 ]
 
-fig, axes = plt.subplots(2, 3, figsize=(14, 9))
+fig, axes = plt.subplots(2, 2, figsize=(12, 9))
 fig.suptitle(f"Etapas OpenCV — Número de contornos: {len(contours)}", fontsize=14)
 for ax, (title, img, cmap) in zip(axes.flat, stages):
     ax.imshow(img, cmap=cmap)
     ax.set_title(title)
     ax.axis("off")
 
-axes.flat[-1].axis("off")
+for ax in axes.flat[len(stages):]:
+    ax.axis("off")
 plt.tight_layout()
 
 os.makedirs("output", exist_ok=True)
