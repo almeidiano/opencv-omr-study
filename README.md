@@ -1,8 +1,85 @@
 # OpenCV OMR Study
 
+<p align="center">
+  <img src="https://img.shields.io/badge/progresso-45%25-2ea44f?style=for-the-badge" alt="Progresso 45%">
+  <img src="https://img.shields.io/badge/etapas-19%2F42-blue?style=for-the-badge" alt="19 de 42 etapas">
+  <img src="https://img.shields.io/badge/n%C3%ADvel-intermedi%C3%A1rio-orange?style=for-the-badge" alt="Nível intermediário">
+</p>
+
+```text
+Progresso geral   █████████░░░░░░░░░░░  45%   (19/42)
+
+Etapa 1 · Fundamentos            ████████████████████ 100%  (5/5)
+Etapa 2 · Pré-processamento      ████████████████████ 100%  (6/6)
+Etapa 3 · Geometria/perspectiva  ████████████████████ 100%  (7/7)
+Etapa 4 · Bolhas                 ██░░░░░░░░░░░░░░░░░░  13%  (1/8)
+Etapa 5 · React Native           ░░░░░░░░░░░░░░░░░░░░   0%  (0/7)
+Etapa 6 · Algoritmo final        ░░░░░░░░░░░░░░░░░░░░   0%  (0/9)
+```
+
 Repositório de estudos práticos de **Visão Computacional com OpenCV** aplicados à leitura automática de cartões-resposta / gabaritos (**OMR — Optical Mark Recognition**).
 
 O objetivo é construir o conhecimento de forma progressiva em **Python + OpenCV** — entendendo cada etapa visualmente — até chegar em um algoritmo robusto capaz de identificar alternativas marcadas, vazias e ambíguas, preparando a base para implementação em **TypeScript / React Native**.
+
+---
+
+## Onde o Samuel está nos estudos
+
+> Atualizado em 21/12/2026 · autor: **Samuel de Almeida** ([@almeidiano](https://github.com/almeidiano))
+
+**Samuel até agora** já fechou as três primeiras etapas da trilha: entende imagens como matrizes de pixels, domina o pré-processamento (blur, threshold global e adaptativo, erosão, dilatação, abertura e fechamento) e já passou por bordas, Canny, contornos e perspectiva. Na Etapa 4 começou pela **área e perímetro dos contornos**.
+
+**O que ele já praticou em código** (cada tema numa branch):
+
+| Branch | O que Samuel fez |
+| :--- | :--- |
+| `refactor/matplotlib-base` | Trocou as janelas do `cv2.imshow` por figuras do Matplotlib salvas em `output/`, com volume montado no Docker (já está na `main`). |
+| `threshold` | Passou do threshold binário (127) para o `adaptiveThreshold` numa foto com sombra, criou um *playground* web (`web_threshold.py`, em `http://localhost:8000`) para testar `blockSize` e `C` ao vivo e escreveu `threshold.txt`. |
+| `erosion/dilating` | Aplicou `cv2.erode` e `cv2.dilate` com kernel 5×5 no cartão sombreado e comparou o antes/depois. |
+| `morph/open-closed` | Adicionou controles de `MORPH_OPEN` / `MORPH_CLOSE` ao *playground* e testou o `adaptiveThreshold` recortando só a área do gabarito. |
+| `contours` | Montou o primeiro pipeline completo: cinza → `adaptiveThreshold` (`THRESH_BINARY_INV`, 41, 10) → `findContours` (`RETR_EXTERNAL`), desenhando e contando os contornos. Comparou também threshold com Canny. |
+
+**O que ainda falta:**
+- **Etapa 4:** `boundingRect`, proporção largura/altura, circularidade, `minEnclosingCircle`, distância euclidiana e, o mais importante, um critério para dizer se a bolha está preenchida.
+- **Etapa 5:** levar o OpenCV para o React Native (`Mat`, `MatVector`, `release()`, etc.).
+- **Etapa 6:** juntar tudo num algoritmo que devolve as respostas em JSON e testar com fotos variadas.
+- O Marco 3 (retificar o cartão com `getPerspectiveTransform` / `warpPerspective`) ainda não aparece em código; o próximo passo natural é filtrar os contornos do pipeline da branch `contours` por área e circularidade.
+
+---
+
+## Anotações de estudo
+
+Resumo dos arquivos de texto que Samuel escreveu, tanto na `main` quanto nas outras branches.
+
+### Pipeline atual ([`pipeline.md`](pipeline.md))
+
+```text
+carrega imagem → cvtColor (cinza) → GaussianBlur (opcional) → adaptiveThreshold (THRESH_BINARY_INV) → findContours
+```
+
+### Threshold (`threshold.txt`, branches `threshold` e `morph/open-closed`)
+- Transforma a imagem em cinza numa imagem binária (0 ou 255), o que facilita achar contornos e bordas e deixa o processamento mais leve.
+- Olha cada pixel sozinho, então pode deixar "sujeira" no fundo ou "buracos" nos objetos quando há sombra.
+- **Global:** bom quando a luz é uniforme.
+- **Adaptativo:** bom para fotos com sombra, reflexo ou luz irregular. É o escolhido para este projeto.
+
+### Canny em 4 passos ([`etapa-canny`](etapa-canny))
+1. **Redução de ruído** com filtro gaussiano.
+2. **Gradientes** calculados com o operador Sobel.
+3. **Afinamento das bordas** (*non-maximum suppression*), até cada borda ter cerca de 1 pixel de espessura.
+4. **Histerese:** dois limites decidem o que é borda de verdade e o que é ruído.
+
+### Threshold vs Canny (`threshold-vs-canny-edge`, branch `contours`)
+- **`adaptiveThreshold`** separa regiões inteiras: uma bolha marcada vira um círculo sólido e uma vazia vira só um anel. É o ideal para **classificar as bolhas**.
+- **`Canny`** desenha só a casca fina dos objetos, então bolha cheia e vazia ficam quase iguais. É mais útil para achar **as bordas do cartão** e alinhar a perspectiva.
+
+### Glossário ([`glossario`](glossario))
+- **Ruído:** variação indesejada que atrapalha identificar os objetos.
+- **Filtro gaussiano:** desfoque suave que tira ruído sem destruir as bordas principais.
+- **Kernel:** matriz pequena que percorre a imagem como uma janela e muda cada pixel com base nos vizinhos.
+- **Borda:** lugar onde a intensidade muda bruscamente de um pixel para o vizinho.
+- **Contorno:** curva fechada e ordenada que delimita um objeto inteiro.
+- **Operador Sobel:** usa dois kernels (horizontal e vertical) para detectar mudanças bruscas.
 
 ---
 
@@ -38,7 +115,7 @@ chmod +x run.sh
 
 > **Regra de ouro:** não avance simplesmente porque leu o conteúdo. Avance quando conseguir demonstrar que entendeu o conceito na prática.
 
-**Progresso atual:** 9 de 42 etapas concluídas (Iniciante → Intermediário)
+**Progresso atual:** 19 de 42 etapas concluídas (~45% · Intermediário)
 
 ### Etapa 1 — Fundamentos de imagens (`5/5`)
 - [x] Entender imagens como matrizes de pixels
@@ -47,7 +124,7 @@ chmod +x run.sh
 - [x] Compreender `uint8` e intensidade dos pixels
 - [x] Entender `resize` e interpolação
 
-### Etapa 2 — Pré-processamento (`4/6`)
+### Etapa 2 — Pré-processamento (`6/6`)
 - [x] Entender o que é um kernel
 - [x] Compreender Gaussian Blur
 - [x] Diferenciar threshold global e adaptativo
@@ -55,7 +132,7 @@ chmod +x run.sh
 - [x] Compreender erosão e dilatação
 - [x] Diferenciar `MORPH_OPEN` e `MORPH_CLOSE`
 
-### Etapa 3 — Geometria e perspectiva (`0/7`)
+### Etapa 3 — Geometria e perspectiva (`7/7`)
 - [x] Entender o conceito de bordas
 - [x] Compreender o funcionamento do Canny
 - [x] Entender o que são contornos
@@ -64,7 +141,7 @@ chmod +x run.sh
 - [x] Identificar quadriláteros
 - [x] Entender transformação de perspectiva e homografia
 
-### Etapa 4 — Detecção e classificação de bolhas (`0/8`)
+### Etapa 4 — Detecção e classificação de bolhas (`1/8`)
 - [x] Entender área e perímetro de um contorno
 - [ ] Compreender `boundingRect`
 - [ ] Entender proporção largura/altura
