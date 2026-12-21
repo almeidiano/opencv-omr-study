@@ -60,12 +60,12 @@ chmod +x run.sh
 - [x] Compreender o funcionamento do Canny
 - [x] Entender o que são contornos
 - [x] Compreender `findContours`
-- [ ] Entender aproximação de polígonos
-- [ ] Identificar quadriláteros
-- [ ] Entender transformação de perspectiva e homografia
+- [x] Entender aproximação de polígonos
+- [x] Identificar quadriláteros
+- [x] Entender transformação de perspectiva e homografia
 
 ### Etapa 4 — Detecção e classificação de bolhas (`0/8`)
-- [ ] Entender área e perímetro de um contorno
+- [x] Entender área e perímetro de um contorno
 - [ ] Compreender `boundingRect`
 - [ ] Entender proporção largura/altura
 - [ ] Compreender circularidade
