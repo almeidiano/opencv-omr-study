@@ -38,6 +38,7 @@ O objetivo é construir o conhecimento de forma progressiva em **Python + OpenCV
 | `erosion/dilating` | Aplicou `cv2.erode` e `cv2.dilate` com kernel 5×5 no cartão sombreado e comparou o antes/depois. |
 | `morph/open-closed` | Adicionou controles de `MORPH_OPEN` / `MORPH_CLOSE` ao *playground* e testou o `adaptiveThreshold` recortando só a área do gabarito. |
 | `contours` | Montou o primeiro pipeline completo: cinza → `adaptiveThreshold` (`THRESH_BINARY_INV`, 41, 10) → `findContours` (`RETR_EXTERNAL`), desenhando e contando os contornos. Comparou também threshold com Canny. |
+| `mobile` | Levou a detecção do maior quadrilátero para um app Android em Expo, com `react-native-fast-opencv` e `react-native-vision-camera`. |
 
 **O que ainda falta:**
 - **Etapa 4:** `boundingRect`, proporção largura/altura, circularidade, `minEnclosingCircle`, distância euclidiana e, o mais importante, um critério para dizer se a bolha está preenchida.
@@ -80,6 +81,27 @@ carrega imagem → cvtColor (cinza) → GaussianBlur (opcional) → adaptiveThre
 - **Borda:** lugar onde a intensidade muda bruscamente de um pixel para o vizinho.
 - **Contorno:** curva fechada e ordenada que delimita um objeto inteiro.
 - **Operador Sobel:** usa dois kernels (horizontal e vertical) para detectar mudanças bruscas.
+
+---
+
+## Python (`main.py`) e app mobile (`mobile/`)
+
+O repositório tem duas partes com propósitos diferentes:
+
+| Parte | Propósito |
+| :--- | :--- |
+| [`main.py`](main.py) | **Laboratório de estudo.** Roda sobre uma foto fixa (`cartao.jpg`) e salva cada etapa em `output/resultado.png`, para entender e ajustar os parâmetros visualmente. |
+| [`mobile/`](mobile/README.md) | **Aplicação prática.** App Expo (React Native) que fotografa o cartão com a câmera do celular e desenha o maior quadrilátero sobre a foto. |
+
+O app usa a versão do `main.py` que detecta o maior quadrilátero, estudada em branch própria e **ainda não mesclada na `main`**. A sequência e os parâmetros são os mesmos:
+
+```text
+cinza → GaussianBlur (5×5) → adaptiveThreshold (41, 10) → findContours → approxPolyDP → maior quadrilátero convexo
+```
+
+O fluxo de trabalho é validar a ideia primeiro no `main.py` e só depois portá-la para [`mobile/src/detectarQuadrilatero.ts`](mobile/src/detectarQuadrilatero.ts). Uma mudança de parâmetro em um lado não se reflete no outro: é preciso replicá-la.
+
+A diferença é que o app reduz a foto para no máximo 1600 px antes de analisar. As instruções para rodar no Android estão no [README do app](mobile/README.md).
 
 ---
 
