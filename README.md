@@ -91,9 +91,9 @@ O repositório tem duas partes com propósitos diferentes:
 | Parte | Propósito |
 | :--- | :--- |
 | [`main.py`](main.py) | **Laboratório de estudo.** Roda sobre uma foto fixa (`cartao.jpg`) e salva cada etapa em `output/resultado.png`, para entender e ajustar os parâmetros visualmente. |
-| [`mobile/`](mobile/README.md) | **Aplicação prática.** App Expo (React Native) que fotografa o cartão com a câmera do celular e desenha o maior quadrilátero sobre a foto. |
+| [`mobile/`](mobile/README.md) | **Aplicação prática.** App Expo (React Native) que escaneia o cartão com a câmera, como um leitor de QR code, e captura sozinho o quadro que envolve as bolhas. |
 
-O app usa a versão do `main.py` que detecta o maior quadrilátero, estudada em branch própria e **ainda não mesclada na `main`**. A sequência e os parâmetros são os mesmos:
+O app usa a versão do `main.py` que detecta o maior quadrilátero, estudada em branch própria e **ainda não mesclada na `main`**. A sequência e os parâmetros do OpenCV são os mesmos:
 
 ```text
 cinza → GaussianBlur (5×5) → adaptiveThreshold (41, 10) → findContours → approxPolyDP → maior quadrilátero convexo
@@ -101,7 +101,7 @@ cinza → GaussianBlur (5×5) → adaptiveThreshold (41, 10) → findContours �
 
 O fluxo de trabalho é validar a ideia primeiro no `main.py` e só depois portá-la para [`mobile/src/detectarQuadrilatero.ts`](mobile/src/detectarQuadrilatero.ts). Uma mudança de parâmetro em um lado não se reflete no outro: é preciso replicá-la.
 
-A diferença é que o app reduz a foto para no máximo 1600 px antes de analisar. As instruções para rodar no Android estão no [README do app](mobile/README.md).
+As diferenças do app (escolha do quadro interno, área mínima e tempo de estabilidade) e as instruções para rodar no Android estão no [README do app](mobile/README.md).
 
 ---
 

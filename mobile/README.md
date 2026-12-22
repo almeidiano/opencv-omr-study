@@ -1,11 +1,24 @@
 # Quadrilátero OMR (mobile)
 
-App Expo que fotografa um cartão-resposta e destaca o maior quadrilátero, com o mesmo algoritmo da versão do `main.py` que detecta quadriláteros (ainda não mesclada na `main`).
+App Expo que escaneia um cartão-resposta como um leitor de QR code: encontra sozinho o quadro que envolve as bolhas e captura quando ele fica parado. Usa o algoritmo da versão do `main.py` que detecta quadriláteros (ainda não mesclada na `main`).
 
-- `App.tsx`: permissão, câmera, captura e desenho do contorno.
-- `src/detectarQuadrilatero.ts`: porte do `main.py` para `react-native-fast-opencv`.
+## Como funciona
 
-A foto é reduzida para no máximo 1600 px e analisada na thread JS, sem worklets.
+1. Até 10 frames por segundo são analisados na thread da câmera (worklet).
+2. O contorno aparece em amarelo e vai se preenchendo enquanto o quadro está parado.
+3. Após 800 ms estável, o app tira uma foto em resolução maior e localiza o quadro nela.
+
+| Arquivo | Papel |
+| :--- | :--- |
+| `App.tsx` | Telas, câmera e captura. |
+| `src/useDetectorAoVivo.ts` | Liga os frames da câmera à detecção. |
+| `src/detectarQuadrilatero.ts` | OpenCV: detecção no frame e na foto. |
+| `src/geometria.ts` | Escolha do quadro certo entre os candidatos. |
+| `src/estabilidade.ts` | O "debounce": decide quando capturar. |
+
+Para ajustar o comportamento: `TEMPO_ESTAVEL_MS` e `TOLERANCIA` em `estabilidade.ts`, e `AREA_MINIMA` em `detectarQuadrilatero.ts`.
+
+Diferenças em relação ao Python: usa `RETR_LIST` no lugar de `RETR_EXTERNAL` e, se o maior quadrilátero contiver outro também grande, escolhe o de dentro. Sem isso, em mesas lisas e escuras a folha inteira seria escolhida no lugar do quadro.
 
 ## Executar no Android
 
