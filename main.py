@@ -5,10 +5,23 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 
-image = cv2.imread("cartao.jpg")
+image = cv2.imread("g7.jpg")
 if image is None:
-    raise FileNotFoundError("Não foi possível abrir 'cartao.jpg'. Verifique o caminho.")
+    raise FileNotFoundError("Não foi possível abrir 'g7.jpg'. Verifique o caminho.")
+
+def ordenar_pontos(pts):
+    pts = pts.reshape(4, 2)
+    soma = pts.sum(axis=1)
+    diff = np.diff(pts, axis=1)
+
+    return np.float32([
+        pts[np.argmin(soma)],  # topo-esquerdo (tl)
+        pts[np.argmin(diff)],  # topo-direito (tr)
+        pts[np.argmax(soma)],  # base-direita (br)
+        pts[np.argmax(diff)],  # base-esquerda (bl)
+    ])
 
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 blured = cv2.GaussianBlur(gray, (5, 5), 0)
@@ -41,15 +54,30 @@ if quadrilatero is not None:
     cv2.drawContours(image, [quadrilatero], -1, (0, 255, 0), 3)
     titulo_resultado = f"4. Maior Quadrilátero (área: {int(cv2.contourArea(quadrilatero))})"
 
+ponto_origem = ordenar_pontos(quadrilatero)
+
+largura, altura = 1045, 932
+
+ponto_destino = np.float32([
+    [0, 0],
+    [largura, 0],
+    [largura, altura],
+    [0, altura]
+])
+
+h = cv2.getPerspectiveTransform(ponto_origem, ponto_destino)
+resultado = cv2.warpPerspective(image, h, (1045, 932))
+
 stages = [
     ("1. Original", original_rgb, None),
     ("2. Grayscale", gray, "gray"),
     ("3. Threshold Binário", thresh, "gray"),
     # ("4. Canny Edges", edged, "gray"),
     (titulo_resultado, cv2.cvtColor(image, cv2.COLOR_BGR2RGB), None),
+    ("5. Perspectiva (Homografia)", cv2.cvtColor(resultado, cv2.COLOR_BGR2RGB), None),
 ]
 
-fig, axes = plt.subplots(2, 2, figsize=(12, 9))
+fig, axes = plt.subplots(2, 3, figsize=(15, 9))
 fig.suptitle(f"Etapas OpenCV — Número de contornos: {len(contours)}", fontsize=14)
 for ax, (title, img, cmap) in zip(axes.flat, stages):
     ax.imshow(img, cmap=cmap)

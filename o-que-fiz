@@ -1,0 +1,17 @@
+Obtive um pdf do gabarito através do web scangrander. Então, obtive as coordenadas do quadrado principal que envolve as bolinhas com minAreaRect + boxPoints e converti de decimais para inteiros com np.intp. Para enventuais possíveis consultas, vou deixar o resultado das informações abaixo: 
+
+Pontos ordenados (tl, tr, br, bl):
+ [[ 101.  589.]
+ [1146.  589.]
+ [1147. 1522.]
+ [ 101. 1522.]]
+Largura: 1046, Altura: 933
+Pontos de destino (dst):
+ [[   0.    0.]
+ [1045.    0.]
+ [1045.  932.]
+ [   0.  932.]]
+
+ Obs: Pontos de destino são os que importam.
+
+ Por fim, estudei sobre o que é homografia e a aplicação de alteração de perspectiva com openCV (getPerspectiveTransform e warpPerspective) 
